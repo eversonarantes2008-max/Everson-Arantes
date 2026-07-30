@@ -1,0 +1,6 @@
+{
+  "name": "Preenchendo AI",
+  "description": "Transforma qualquer PDF em um formulário inteligente, preservando 100% do layout original com detecção automática de lacunas, preenchimento por IA e exportação.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

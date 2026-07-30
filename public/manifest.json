@@ -1,0 +1,17 @@
+{
+  "name": "Preenchendo AI - Formulários Inteligentes em PDF",
+  "short_name": "Preenchendo AI",
+  "description": "Transforma qualquer PDF em um formulário inteligente preservando 100% do layout original.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#2563eb",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512' fill='%232563eb'><rect width='512' height='512' rx='128' fill='%230f172a'/><path d='M160 128h192v256H160z' fill='%231e293b'/><path d='M192 192h128M192 256h128M192 320h96' stroke='%2338bdf8' stroke-width='24' stroke-linecap='round'/></svg>",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml"
+    }
+  ]
+}
