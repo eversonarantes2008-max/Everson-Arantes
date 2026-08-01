@@ -2,9 +2,9 @@ import { PDFDocument, rgb, StandardFonts, PDFPage, PDFFont } from 'pdf-lib';
 import { DetectedField } from '../types';
 
 /**
- * Draws the base sample document template onto a PDF page when no original PDF file is provided.
+ * Draws the Termo de Responsabilidade template onto a PDF page.
  */
-function drawSampleDocumentTemplate(
+function drawResponsabilidadeDocumentTemplate(
   page: PDFPage,
   font: PDFFont,
   fontBold: PDFFont,
@@ -192,12 +192,163 @@ function drawSampleDocumentTemplate(
 }
 
 /**
+ * Draws the GWM Declaração de Venda de Veículo Seminovo template onto a PDF page.
+ */
+function drawGwmDocumentTemplate(
+  page: PDFPage,
+  font: PDFFont,
+  fontBold: PDFFont,
+  pageWidth: number,
+  pageHeight: number
+) {
+  const toPtX = (percent: number) => (percent / 100) * pageWidth;
+  const toPtY = (percent: number) => pageHeight - (percent / 100) * pageHeight;
+
+  // Header Blue Bar at top
+  page.drawRectangle({
+    x: 0,
+    y: pageHeight - 12,
+    width: pageWidth * 0.55,
+    height: 12,
+    color: rgb(0.05, 0.35, 0.95),
+  });
+
+  // GWM Logo Text
+  page.drawText('GWM', {
+    x: toPtX(21.0),
+    y: toPtY(10.0),
+    size: 22,
+    font: fontBold,
+    color: rgb(0, 0, 0),
+  });
+
+  // Title: Termo de Compra do veículo usado
+  const title = 'Termo de Compra do veículo usado';
+  page.drawText(title, {
+    x: toPtX(33.0),
+    y: toPtY(13.5),
+    size: 11,
+    font: fontBold,
+    color: rgb(0, 0, 0),
+  });
+
+  // Line: Pedido RTO - _____
+  const rtoY = toPtY(17.5);
+  page.drawText('Pedido RTO -', { x: toPtX(11.0), y: rtoY, size: 9, font: fontBold });
+  page.drawLine({ start: { x: toPtX(22.5), y: rtoY - 2 }, end: { x: toPtX(57.5), y: rtoY - 2 }, thickness: 0.5 });
+
+  // Line: Eu (cliente), ________, CPF _______
+  const cliY = toPtY(21.1);
+  page.drawText('Eu (cliente),', { x: toPtX(11.0), y: cliY, size: 9, font });
+  page.drawLine({ start: { x: toPtX(22.0), y: cliY - 2 }, end: { x: toPtX(70.0), y: cliY - 2 }, thickness: 0.5 });
+  page.drawText(', CPF', { x: toPtX(70.5), y: cliY, size: 9, font });
+  page.drawLine({ start: { x: toPtX(74.0), y: cliY - 2 }, end: { x: toPtX(92.0), y: cliY - 2 }, thickness: 0.5 });
+
+  // Line: ____, declaro para os devidos fins que obtive o benefício:
+  const benY = toPtY(25.0);
+  page.drawLine({ start: { x: toPtX(11.0), y: benY - 2 }, end: { x: toPtX(36.0), y: benY - 2 }, thickness: 0.5 });
+  page.drawText(', declaro para os devidos fins que obtive o benefício:', { x: toPtX(36.5), y: benY, size: 9, font });
+
+  // Subheading: Declaração de Venda de Veículo Seminovo
+  const subH = 'Declaração de Venda de Veículo Seminovo';
+  page.drawText(subH, { x: toPtX(11.0), y: toPtY(29.0), size: 12, font: fontBold });
+
+  // Paragraph: Declaro para os devidos fins que vendi meu veículo seminovo...
+  const p1Y = toPtY(35.0);
+  page.drawText('Declaro para os devidos fins que vendi meu veículo seminovo, abaixo descrito, no valor de', {
+    x: toPtX(11.0),
+    y: p1Y,
+    size: 8.5,
+    font,
+  });
+
+  // Line: R$ _________________ (valor por extenso) para a
+  const vY = toPtY(39.1);
+  page.drawText('R$', { x: toPtX(11.0), y: vY, size: 8.5, font: fontBold });
+  page.drawLine({ start: { x: toPtX(14.5), y: vY - 2 }, end: { x: toPtX(56.0), y: vY - 2 }, thickness: 0.5 });
+  page.drawText('(valor por extenso) para a', { x: toPtX(56.5), y: vY, size: 8.5, font });
+
+  // Line: concessionária ___________________.
+  const concY = toPtY(42.5);
+  page.drawText('concessionária', { x: toPtX(11.0), y: concY, size: 8.5, font });
+  page.drawLine({ start: { x: toPtX(24.5), y: concY - 2 }, end: { x: toPtX(56.0), y: concY - 2 }, thickness: 0.5 });
+  page.drawText('.', { x: toPtX(56.5), y: concY, size: 8.5, font });
+
+  // Specs: Marca _____ Modelo _____ Versão _____
+  const mY = toPtY(47.5);
+  page.drawText('Marca', { x: toPtX(11.0), y: mY, size: 8.5, font: fontBold });
+  page.drawLine({ start: { x: toPtX(17.0), y: mY - 2 }, end: { x: toPtX(28.0), y: mY - 2 }, thickness: 0.5 });
+  page.drawText('Modelo', { x: toPtX(31.5), y: mY, size: 8.5, font: fontBold });
+  page.drawLine({ start: { x: toPtX(38.0), y: mY - 2 }, end: { x: toPtX(49.0), y: mY - 2 }, thickness: 0.5 });
+  page.drawText('Versão', { x: toPtX(52.5), y: mY, size: 8.5, font: fontBold });
+  page.drawLine({ start: { x: toPtX(58.0), y: mY - 2 }, end: { x: toPtX(69.0), y: mY - 2 }, thickness: 0.5 });
+
+  // Specs: Ano Fabricação/Modelo ____ / ____ Placa _________
+  const aY = toPtY(54.5);
+  page.drawText('Ano Fabricação/Modelo', { x: toPtX(11.0), y: aY, size: 8.5, font: fontBold });
+  page.drawLine({ start: { x: toPtX(30.5), y: aY - 2 }, end: { x: toPtX(36.5), y: aY - 2 }, thickness: 0.5 });
+  page.drawText('/', { x: toPtX(37.0), y: aY, size: 8.5, font: fontBold });
+  page.drawLine({ start: { x: toPtX(38.5), y: aY - 2 }, end: { x: toPtX(44.5), y: aY - 2 }, thickness: 0.5 });
+  page.drawText('Placa', { x: toPtX(47.0), y: aY, size: 8.5, font: fontBold });
+  page.drawLine({ start: { x: toPtX(51.5), y: aY - 2 }, end: { x: toPtX(70.5), y: aY - 2 }, thickness: 0.5 });
+
+  // Text: O veículo seminovo está sendo vendido como parte do pagamento na aquisição do veículo
+  const gwmY1 = toPtY(61.5);
+  page.drawText('O veículo seminovo está sendo vendido como parte do pagamento na aquisição do veículo', {
+    x: toPtX(11.0),
+    y: gwmY1,
+    size: 8.5,
+    font,
+  });
+
+  // Text: novo, de marca GWM, modelo _________.
+  const gwmY2 = toPtY(63.5);
+  page.drawText('novo, de marca GWM, modelo', { x: toPtX(11.0), y: gwmY2, size: 8.5, font });
+  page.drawLine({ start: { x: toPtX(37.0), y: gwmY2 - 2 }, end: { x: toPtX(48.0), y: gwmY2 - 2 }, thickness: 0.5 });
+  page.drawText('.', { x: toPtX(48.5), y: gwmY2, size: 8.5, font });
+
+  // Data: ____ / ____ / ____ .
+  const dtY = toPtY(70.2);
+  page.drawText('Data:', { x: toPtX(11.0), y: dtY, size: 8.5, font: fontBold });
+  page.drawLine({ start: { x: toPtX(16.5), y: dtY - 2 }, end: { x: toPtX(22.5), y: dtY - 2 }, thickness: 0.5 });
+  page.drawText('/', { x: toPtX(23.0), y: dtY, size: 8.5, font });
+  page.drawLine({ start: { x: toPtX(24.5), y: dtY - 2 }, end: { x: toPtX(34.5), y: dtY - 2 }, thickness: 0.5 });
+  page.drawText('/', { x: toPtX(35.0), y: dtY, size: 8.5, font });
+  page.drawLine({ start: { x: toPtX(36.5), y: dtY - 2 }, end: { x: toPtX(44.5), y: dtY - 2 }, thickness: 0.5 });
+  page.drawText('.', { x: toPtX(45.0), y: dtY, size: 8.5, font });
+
+  // Signatures
+  const sigY = toPtY(82.0);
+  page.drawText('(Cliente Assinatura)', { x: toPtX(11.0), y: sigY, size: 9, font: fontBold });
+  page.drawLine({ start: { x: toPtX(28.0), y: sigY + 2 }, end: { x: toPtX(45.0), y: sigY + 2 }, thickness: 0.5 });
+
+  page.drawText('(Concess. Assinatura)', { x: toPtX(52.5), y: sigY, size: 9, font: fontBold });
+  page.drawLine({ start: { x: toPtX(71.0), y: sigY + 2 }, end: { x: toPtX(91.0), y: sigY + 2 }, thickness: 0.5 });
+
+  const labelY1 = toPtY(83.8);
+  page.drawText('Nome:', { x: toPtX(11.0), y: labelY1, size: 8.5, font });
+  page.drawText('Nome:', { x: toPtX(52.5), y: labelY1, size: 8.5, font });
+
+  const labelY2 = toPtY(85.8);
+  page.drawText('Fone:', { x: toPtX(11.0), y: labelY2, size: 8.5, font });
+  page.drawText('Função:', { x: toPtX(52.5), y: labelY2, size: 8.5, font });
+
+  const labelY3 = toPtY(87.8);
+  page.drawText('E-mail:', { x: toPtX(11.0), y: labelY3, size: 8.5, font });
+
+  // Footer: Proprietário (RECONHECER POR AUTENTICIDADE)
+  const ftrText = 'Proprietário (RECONHECER POR AUTENTICIDADE)';
+  page.drawText(ftrText, { x: toPtX(11.0), y: toPtY(92.5), size: 8.5, font: fontBold });
+}
+
+/**
  * Generates a filled PDF using pdf-lib based on base PDF bytes and user filled field values.
  */
 export async function generateFilledPdf(
   originalPdfBytes: Uint8Array | ArrayBuffer | null,
   fields: DetectedField[],
-  flatten: boolean = true
+  flatten: boolean = true,
+  documentTitle: string = ''
 ): Promise<Uint8Array> {
   let pdfDoc: PDFDocument;
   let isBuiltinTemplate = false;
@@ -226,7 +377,12 @@ export async function generateFilledPdf(
   // If built-in template, render full background document graphics & text
   if (isBuiltinTemplate && mainPage) {
     const { width: pW, height: pH } = mainPage.getSize();
-    drawSampleDocumentTemplate(mainPage, helvetica, helveticaBold, pW, pH);
+
+    if (documentTitle.toLowerCase().includes('gwm')) {
+      drawGwmDocumentTemplate(mainPage, helvetica, helveticaBold, pW, pH);
+    } else {
+      drawResponsabilidadeDocumentTemplate(mainPage, helvetica, helveticaBold, pW, pH);
+    }
   }
 
   // Render ALL fields onto the document

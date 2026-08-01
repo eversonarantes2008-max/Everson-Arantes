@@ -1,10 +1,9 @@
-import React, { useRef, useState, useEffect } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   ZoomIn,
   ZoomOut,
   RotateCcw,
   Sparkles,
-  Layers,
   ChevronLeft,
   ChevronRight,
   Eye,
@@ -25,6 +24,7 @@ interface PdfCanvasViewerProps {
   setPreviewMode: (mode: boolean) => void;
   onDetectWithAi: () => void;
   isAiDetecting: boolean;
+  fileName?: string;
 }
 
 export const PdfCanvasViewer: React.FC<PdfCanvasViewerProps> = ({
@@ -39,6 +39,7 @@ export const PdfCanvasViewer: React.FC<PdfCanvasViewerProps> = ({
   setPreviewMode,
   onDetectWithAi,
   isAiDetecting,
+  fileName = '',
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const [zoom, setZoom] = useState(1.0);
@@ -65,8 +66,8 @@ export const PdfCanvasViewer: React.FC<PdfCanvasViewerProps> = ({
     if (!draggingFieldId || !dragStart || !containerRef.current) return;
 
     const rect = containerRef.current.getBoundingClientRect();
-    const deltaX = ((e.clientX - dragStart.x) / rect.width) * 100 / zoom;
-    const deltaY = ((e.clientY - dragStart.y) / rect.height) * 100 / zoom;
+    const deltaX = (((e.clientX - dragStart.x) / rect.width) * 100) / zoom;
+    const deltaY = (((e.clientY - dragStart.y) / rect.height) * 100) / zoom;
 
     const field = fields.find((f) => f.id === draggingFieldId);
     if (!field) return;
@@ -88,6 +89,8 @@ export const PdfCanvasViewer: React.FC<PdfCanvasViewerProps> = ({
     setDraggingFieldId(null);
     setDragStart(null);
   };
+
+  const isGwmDoc = fileName.toLowerCase().includes('gwm') || fileName.toLowerCase().includes('seminovo');
 
   return (
     <div
@@ -190,164 +193,261 @@ export const PdfCanvasViewer: React.FC<PdfCanvasViewerProps> = ({
           }}
           className="relative bg-white shadow-2xl rounded-sm w-[750px] min-h-[1060px] text-slate-900 overflow-hidden border border-slate-300"
         >
-          {/* Document Content Layout (Simulated document canvas/image background) */}
-          <div className="p-12 font-sans text-xs text-black leading-relaxed space-y-4 pointer-events-none select-none">
-            {/* Header Document title */}
-            <div className="text-center font-bold text-base border-b-2 border-black pb-1 mb-6 tracking-wide">
-              TERMO DE RESPONSABILIDADE
-            </div>
+          {/* Document Content Layout */}
+          {isGwmDoc ? (
+            /* GWM Seminovo Template Layout */
+            <div className="p-12 font-sans text-xs text-black leading-relaxed space-y-4 pointer-events-none select-none relative">
+              {/* Blue top bar */}
+              <div className="absolute top-0 left-0 w-[55%] h-3 bg-blue-600"></div>
 
-            {/* Paragraph 1 */}
-            <p className="leading-loose">
-              Eu, <span className="inline-block w-[380px] border-b border-black"></span>, inscrito no CPF sob o n°{' '}
-              <span className="inline-block w-[140px] border-b border-black"></span>, RG. N°{' '}
-              <span className="inline-block w-[100px] border-b border-black"></span>, e CNH N°{' '}
-              <span className="inline-block w-[80px] border-b border-black"></span>, residente e domiciliado na{' '}
-              <span className="inline-block w-[400px] border-b border-black"></span>, CEP{' '}
-              <span className="inline-block w-[90px] border-b border-black"></span>, Bairro{' '}
-              <span className="inline-block w-[130px] border-b border-black"></span>, Município de{' '}
-              <span className="inline-block w-[110px] border-b border-black"></span>, Estado de{' '}
-              <span className="inline-block w-[75px] border-b border-black"></span>, Telefone n° ({' '}
-              <span className="inline-block w-[110px] border-b border-black"></span> ), DECLARO, PARA TODOS OS FINS DE DIREITO, QUE VENDI, NESTA DATA, O VEÍCULO ABAIXO DESCRITO, DE MINHA PROPRIEDADE, LIVRE E DESEMBARAÇADO DE QUALQUER ÔNUS, a{' '}
-              <span className="inline-block w-[210px] border-b border-black"></span>, inscrita no CNPJ sob o n°{' '}
-              <span className="inline-block w-[430px] border-b border-black"></span>.
-            </p>
-
-            {/* Car Characteristics Section */}
-            <div className="pt-4">
-              <div className="text-center font-bold border-b border-black pb-0.5 mb-3 tracking-wide">
-                CARACTERÍSTICAS DO VEÍCULO / PROPRIETÁRIO
+              {/* GWM Header */}
+              <div className="flex items-center gap-4 pt-3 mb-4">
+                <div className="text-2xl font-black tracking-widest text-black">GWM</div>
+                <div className="text-sm font-bold text-slate-900 border-l-2 border-black pl-3 py-0.5">
+                  Termo de Compra do veículo usado
+                </div>
               </div>
 
-              <div className="space-y-2">
-                <div className="flex justify-between">
-                  <span>Marca <span className="inline-block w-[120px] border-b border-black"></span></span>
-                  <span>Modelo: <span className="inline-block w-[120px] border-b border-black"></span></span>
-                  <span>Ano/Modelo <span className="inline-block w-[60px] border-b border-black"></span> / <span className="inline-block w-[45px] border-b border-black"></span></span>
-                </div>
+              {/* Pedido RTO */}
+              <div className="text-xs font-bold pt-1">
+                Pedido RTO - <span className="inline-block w-[280px] border-b border-black"></span>
+              </div>
 
-                <div className="flex justify-between">
-                  <span>Placa: <span className="inline-block w-[110px] border-b border-black"></span></span>
-                  <span>Chassi <span className="inline-block w-[280px] border-b border-black"></span></span>
-                </div>
+              {/* Eu cliente */}
+              <div className="text-xs pt-1">
+                Eu (cliente), <span className="inline-block w-[320px] border-b border-black"></span>, CPF <span className="inline-block w-[150px] border-b border-black"></span>
+              </div>
 
-                <div className="flex justify-between">
-                  <span>Proprietário: <span className="inline-block w-[390px] border-b border-black"></span></span>
-                  <span>CPF: <span className="inline-block w-[70px] border-b border-black"></span></span>
+              {/* Benefício */}
+              <div className="text-xs pt-1">
+                <span className="inline-block w-[160px] border-b border-black"></span>, declaro para os devidos fins que obtive o benefício:
+              </div>
+
+              {/* Title Declaração de Venda */}
+              <div className="font-extrabold text-sm text-black pt-2 pb-1">
+                Declaração de Venda de Veículo Seminovo
+              </div>
+
+              {/* Declaro para os devidos fins */}
+              <div className="text-xs pt-1">
+                Declaro para os devidos fins que vendi meu veículo seminovo, abaixo descrito, no valor de
+              </div>
+
+              {/* R$ ... */}
+              <div className="text-xs pt-1 leading-loose">
+                R$ <span className="inline-block w-[300px] border-b border-black"></span> (valor por extenso) para a concessionária <span className="inline-block w-[220px] border-b border-black"></span>.
+              </div>
+
+              {/* Marca Modelo Versão */}
+              <div className="text-xs pt-3 flex gap-6">
+                <span>Marca <span className="inline-block w-[90px] border-b border-black"></span></span>
+                <span>Modelo <span className="inline-block w-[90px] border-b border-black"></span></span>
+                <span>Versão <span className="inline-block w-[90px] border-b border-black"></span></span>
+              </div>
+
+              {/* Ano / Placa */}
+              <div className="text-xs pt-2 flex gap-4">
+                <span>Ano Fabricação/Modelo <span className="inline-block w-[40px] border-b border-black"></span> / <span className="inline-block w-[40px] border-b border-black"></span></span>
+                <span>Placa <span className="inline-block w-[120px] border-b border-black"></span></span>
+              </div>
+
+              {/* Veículo seminovo */}
+              <div className="text-xs pt-3 leading-relaxed">
+                O veículo seminovo está sendo vendido como parte do pagamento na aquisição do veículo novo, de marca GWM, modelo <span className="inline-block w-[120px] border-b border-black"></span>.
+              </div>
+
+              {/* Data */}
+              <div className="text-xs font-bold pt-3">
+                Data: <span className="inline-block w-[35px] border-b border-black text-center font-normal"></span> / <span className="inline-block w-[60px] border-b border-black text-center font-normal"></span> / <span className="inline-block w-[50px] border-b border-black text-center font-normal"></span> .
+              </div>
+
+              {/* Signatures */}
+              <div className="pt-8 grid grid-cols-2 gap-8 text-xs font-bold">
+                <div>
+                  <div className="mb-2">(Cliente Assinatura) <span className="inline-block w-[110px] border-b border-black"></span></div>
+                  <div className="font-normal text-[11px] space-y-1">
+                    <div>Nome: <span className="inline-block w-[180px] border-b border-black"></span></div>
+                    <div>Fone: <span className="inline-block w-[180px] border-b border-black"></span></div>
+                    <div>E-mail: <span className="inline-block w-[180px] border-b border-black"></span></div>
+                  </div>
                 </div>
 
                 <div>
-                  <span>RG/UF: <span className="inline-block w-[130px] border-b border-black"></span> / <span className="inline-block w-[50px] border-b border-black"></span> .</span>
+                  <div className="mb-2">(Concess. Assinatura) <span className="inline-block w-[110px] border-b border-black"></span></div>
+                  <div className="font-normal text-[11px] space-y-1">
+                    <div>Nome: <span className="inline-block w-[180px] border-b border-black"></span></div>
+                    <div>Função: <span className="inline-block w-[180px] border-b border-black"></span></div>
+                  </div>
                 </div>
               </div>
-            </div>
 
-            {/* Declaration Legal Clauses */}
-            <div className="pt-3 text-[10px] text-justify space-y-1.5 leading-normal">
-              <p>Declaro, ainda, que:</p>
-              <p>- estou ciente de minha responsabilidade quanto ao veículo ora transacionado, nas esferas civil, administrativa e criminal, por qualquer evento ocorrido até a presente data;</p>
-              <p>- me obrigo a fornecer, neste ato e a qualquer momento que se fizer necessário, toda e qualquer documentação para viabilizar a transferência do veículo;</p>
-              <p>- me responsabilizo por todas as infrações, penalidades, multas, taxas, IPVA, tributos e outros débitos incidentes sobre o veículo até a presente data;</p>
-              <p>- me comprometo a pagar os valores relativos aos débitos incidentes sobre o veículo relativos a período anterior a esta data, informando, para tanto, endereço, telefone e e-mail abaixo...</p>
-            </div>
-
-            {/* Date block */}
-            <div className="pt-4 font-semibold text-xs">
-              <p>Por ser verdade, firmo o presente.</p>
-              <p className="mt-1">
-                Campinas, <span className="inline-block w-[35px] border-b border-black"></span> de{' '}
-                <span className="inline-block w-[90px] border-b border-black"></span> de 20<span className="inline-block w-[35px] border-b border-black"></span>.
-              </p>
-              <div className="mt-8 text-center border-t border-black w-72 pt-1 font-normal text-[11px]">
+              {/* Footer */}
+              <div className="pt-6 text-xs font-bold text-black">
                 Proprietário (RECONHECER POR AUTENTICIDADE)
               </div>
             </div>
-
-            {/* Bottom Box */}
-            <div className="border border-black p-3 space-y-1.5 mt-6 font-bold text-[11px]">
-              <div className="text-[10px] text-slate-800 uppercase tracking-tight">
-                DADOS PARA EVENTUAIS COMUNICAÇÕES E COBRANÇAS RELATIVAS AO VEÍCULO AQUI DESCRITO
+          ) : (
+            /* Termo de Responsabilidade Template Layout */
+            <div className="p-12 font-sans text-xs text-black leading-relaxed space-y-4 pointer-events-none select-none">
+              {/* Header Document title */}
+              <div className="text-center font-bold text-base border-b-2 border-black pb-1 mb-6 tracking-wide">
+                TERMO DE RESPONSABILIDADE
               </div>
 
-              <div>
-                Endereço residencial: <span className="inline-block w-[340px] border-b border-black font-normal"></span>
-              </div>
-              <div>
-                Endereço comercial: <span className="inline-block w-[350px] border-b border-black font-normal"></span>
-              </div>
-              <div className="flex justify-between">
-                <span>Telefone com DDD: <span className="inline-block w-[190px] border-b border-black font-normal"></span></span>
-                <span>WhatsApp: <span className="inline-block w-[85px] border-b border-black font-normal"></span></span>
-              </div>
-              <div>
-                e-mails: <span className="inline-block w-[420px] border-b border-black font-normal"></span>
-              </div>
-              <div>
-                Principal condutor: <span className="inline-block w-[360px] border-b border-black font-normal"></span>
-              </div>
-              <div className="flex justify-between">
-                <span>CNH do principal condutor: <span className="inline-block w-[170px] border-b border-black font-normal"></span></span>
-                <span>CPF: <span className="inline-block w-[130px] border-b border-black font-normal"></span></span>
+              {/* Paragraph 1 */}
+              <p className="leading-loose">
+                Eu, <span className="inline-block w-[380px] border-b border-black"></span>, inscrito no CPF sob o n°{' '}
+                <span className="inline-block w-[140px] border-b border-black"></span>, RG. N°{' '}
+                <span className="inline-block w-[100px] border-b border-black"></span>, e CNH N°{' '}
+                <span className="inline-block w-[80px] border-b border-black"></span>, residente e domiciliado na{' '}
+                <span className="inline-block w-[400px] border-b border-black"></span>, CEP{' '}
+                <span className="inline-block w-[90px] border-b border-black"></span>, Bairro{' '}
+                <span className="inline-block w-[130px] border-b border-black"></span>, Município de{' '}
+                <span className="inline-block w-[110px] border-b border-black"></span>, Estado de{' '}
+                <span className="inline-block w-[75px] border-b border-black"></span>, Telefone n° ({' '}
+                <span className="inline-block w-[110px] border-b border-black"></span> ), DECLARO, PARA TODOS OS FINS DE DIREITO, QUE VENDI, NESTA DATA, O VEÍCULO ABAIXO DESCRITO, DE MINHA PROPRIEDADE, LIVRE E DESEMBARAÇADO DE QUALQUER ÔNUS, a{' '}
+                <span className="inline-block w-[210px] border-b border-black"></span>, inscrita no CNPJ sob o n°{' '}
+                <span className="inline-block w-[430px] border-b border-black"></span>.
+              </p>
+
+              {/* Car Characteristics Section */}
+              <div className="pt-4">
+                <div className="text-center font-bold border-b border-black pb-0.5 mb-3 tracking-wide">
+                  CARACTERÍSTICAS DO VEÍCULO / PROPRIETÁRIO
+                </div>
+
+                <div className="space-y-2">
+                  <div className="flex justify-between">
+                    <span>Marca <span className="inline-block w-[120px] border-b border-black"></span></span>
+                    <span>Modelo: <span className="inline-block w-[120px] border-b border-black"></span></span>
+                    <span>Ano/Modelo <span className="inline-block w-[60px] border-b border-black"></span> / <span className="inline-block w-[45px] border-b border-black"></span></span>
+                  </div>
+
+                  <div className="flex justify-between">
+                    <span>Placa: <span className="inline-block w-[110px] border-b border-black"></span></span>
+                    <span>Chassi <span className="inline-block w-[280px] border-b border-black"></span></span>
+                  </div>
+
+                  <div className="flex justify-between">
+                    <span>Proprietário: <span className="inline-block w-[390px] border-b border-black"></span></span>
+                    <span>CPF: <span className="inline-block w-[70px] border-b border-black"></span></span>
+                  </div>
+
+                  <div>
+                    <span>RG/UF: <span className="inline-block w-[130px] border-b border-black"></span> / <span className="inline-block w-[50px] border-b border-black"></span> .</span>
+                  </div>
+                </div>
               </div>
 
-              <div className="pt-6 text-center">
-                <div className="border-t border-black w-96 mx-auto pt-1 font-semibold text-[10px]">
-                  Nome e assinatura do declarante
+              {/* Declaration Legal Clauses */}
+              <div className="pt-3 text-[10px] text-justify space-y-1.5 leading-normal">
+                <p>Declaro, ainda, que:</p>
+                <p>- estou ciente de minha responsabilidade quanto ao veículo ora transacionado, nas esferas civil, administrativa e criminal, por qualquer evento ocorrido até a presente data;</p>
+                <p>- me obrigo a fornecer, neste ato e a qualquer momento que se fizer necessário, toda e qualquer documentação para viabilizar a transferência do veículo;</p>
+                <p>- me responsabilizo por todas as infrações, penalidades, multas, taxas, IPVA, tributos e outros débitos incidentes sobre o veículo até a presente data;</p>
+                <p>- me comprometo a pagar os valores relativos aos débitos incidentes sobre o veículo relativos a período anterior a esta data, informando, para tanto, endereço, telefone e e-mail abaixo...</p>
+              </div>
+
+              {/* Date block */}
+              <div className="pt-4 font-semibold text-xs">
+                <p>Por ser verdade, firmo o presente.</p>
+                <p className="mt-1">
+                  Campinas, <span className="inline-block w-[35px] border-b border-black"></span> de{' '}
+                  <span className="inline-block w-[90px] border-b border-black"></span> de 20<span className="inline-block w-[35px] border-b border-black"></span>.
+                </p>
+                <div className="mt-8 text-center border-t border-black w-72 pt-1 font-normal text-[11px]">
+                  Proprietário (RECONHECER POR AUTENTICIDADE)
+                </div>
+              </div>
+
+              {/* Bottom Box */}
+              <div className="border border-black p-3 space-y-1.5 mt-6 font-bold text-[11px]">
+                <div className="text-[10px] text-slate-800 uppercase tracking-tight">
+                  DADOS PARA EVENTUAIS COMUNICAÇÕES E COBRANÇAS RELATIVAS AO VEÍCULO AQUI DESCRITO
+                </div>
+
+                <div>
+                  Endereço residencial: <span className="inline-block w-[340px] border-b border-black font-normal"></span>
+                </div>
+                <div>
+                  Endereço comercial: <span className="inline-block w-[350px] border-b border-black font-normal"></span>
+                </div>
+                <div className="flex justify-between">
+                  <span>Telefone com DDD: <span className="inline-block w-[190px] border-b border-black font-normal"></span></span>
+                  <span>WhatsApp: <span className="inline-block w-[85px] border-b border-black font-normal"></span></span>
+                </div>
+                <div>
+                  e-mails: <span className="inline-block w-[420px] border-b border-black font-normal"></span>
+                </div>
+                <div>
+                  Principal condutor: <span className="inline-block w-[360px] border-b border-black font-normal"></span>
+                </div>
+                <div className="flex justify-between">
+                  <span>CNH do principal condutor: <span className="inline-block w-[170px] border-b border-black font-normal"></span></span>
+                  <span>CPF: <span className="inline-block w-[130px] border-b border-black font-normal"></span></span>
+                </div>
+
+                <div className="pt-6 text-center">
+                  <div className="border-t border-black w-96 mx-auto pt-1 font-semibold text-[10px]">
+                    Nome e assinatura do declarante
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
+          )}
 
-          {/* Interactive Overlay Fields */}
+          {/* Interactive Field Overlays */}
           {pageFields.map((field) => {
             const isSelected = field.id === selectedFieldId;
+            const formattedVal = formatWithMask(field.value, field.type);
 
             return (
               <div
                 key={field.id}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onSelectField(field.id);
+                }}
                 onMouseDown={(e) => !previewMode && handleMouseDown(e, field)}
-                onClick={() => onSelectField(field.id)}
                 style={{
                   left: `${field.box.x}%`,
                   top: `${field.box.y}%`,
                   width: `${field.box.width}%`,
                   height: `${field.box.height}%`,
                 }}
-                className={`absolute transition-colors flex items-center px-1 font-mono cursor-pointer ${
+                className={`absolute flex items-center transition-all cursor-pointer rounded ${
                   previewMode
-                    ? 'border-none'
+                    ? 'border-none bg-transparent'
                     : isSelected
-                    ? 'border-2 border-blue-500 bg-blue-500/20 shadow-lg z-30'
-                    : 'border border-sky-400/70 bg-sky-400/10 hover:bg-sky-400/20 z-20'
+                    ? 'border-2 border-blue-500 bg-blue-500/20 shadow-lg shadow-blue-500/30 z-30'
+                    : field.value
+                    ? 'border border-dashed border-emerald-500/80 bg-emerald-500/10 hover:bg-emerald-500/20 z-20'
+                    : 'border border-dashed border-amber-500/80 bg-amber-500/10 hover:bg-amber-500/20 z-20 animate-pulse'
                 }`}
+                title={`${field.label} (${field.type})`}
               >
-                {/* Field Value Text */}
-                <input
-                  type="text"
-                  value={field.value}
-                  onChange={(e) => {
-                    const masked = formatWithMask(e.target.value, field.type);
-                    onUpdateField({ ...field, value: masked });
-                  }}
-                  readOnly={previewMode}
+                {/* Visual Field Input Preview */}
+                <span
                   style={{
                     fontSize: `${field.fontSize || 10}px`,
-                    fontFamily: field.fontFamily || 'Helvetica',
                     color: field.color || '#0f172a',
                     textAlign: field.align || 'left',
                   }}
-                  className="w-full bg-transparent border-none outline-none font-sans font-medium text-slate-900 px-0.5 focus:bg-white/80 focus:rounded"
-                  placeholder={previewMode ? '' : field.label}
-                />
+                  className="w-full px-1 truncate font-semibold tracking-wide"
+                >
+                  {formattedVal || (!previewMode && (
+                    <span className="text-amber-700/70 text-[10px] italic font-normal">
+                      [{field.label}]
+                    </span>
+                  ))}
+                </span>
 
-                {/* Selected handle indicators */}
-                {isSelected && !previewMode && (
-                  <>
-                    <div className="absolute -top-4 left-0 bg-blue-600 text-white text-[9px] px-1.5 py-0.5 rounded font-bold shadow-md truncate max-w-[150px]">
-                      {field.label} ({field.type})
-                    </div>
-                    <div className="w-2 h-2 bg-blue-600 border border-white absolute -bottom-1 -right-1 rounded-full cursor-se-resize" />
-                  </>
+                {/* Selected Indicator Handle */}
+                {!previewMode && isSelected && (
+                  <div className="absolute -top-6 left-0 bg-blue-600 text-white text-[10px] px-2 py-0.5 rounded-t font-mono shadow-md flex items-center gap-1 z-40 whitespace-nowrap">
+                    <span>{field.label}</span>
+                    <span className="opacity-75 text-[9px]">({field.type})</span>
+                  </div>
                 )}
               </div>
             );

@@ -8,9 +8,8 @@ import { SupabaseConfigModal } from './components/SupabaseConfigModal';
 import { SmartAutoFillModal } from './components/SmartAutoFillModal';
 import { PdfUploader } from './components/PdfUploader';
 import { DetectedField, DocumentHistoryItem, SupabaseConfig } from './types';
-import { INITIAL_SAMPLE_FIELDS, SAMPLE_DOCUMENT_TITLE } from './data/sampleDocument';
+import { INITIAL_SAMPLE_FIELDS, SAMPLE_DOCUMENT_TITLE, SampleTemplate } from './data/sampleDocument';
 import { generateFilledPdf, downloadFile } from './utils/pdfEngine';
-import { detectGapsFromCanvas } from './utils/lineDetector';
 
 export default function App() {
   const [currentTab, setCurrentTab] = useState<'editor' | 'fill' | 'history' | 'supabase'>('editor');
@@ -88,10 +87,11 @@ export default function App() {
     } catch {}
   }, [historyItems]);
 
-  // Load sample document
-  const handleLoadSample = () => {
-    setFileName(SAMPLE_DOCUMENT_TITLE);
-    setFields(INITIAL_SAMPLE_FIELDS);
+  // Load sample template (Template 1 or Template 2)
+  const handleSelectTemplate = (template: SampleTemplate) => {
+    setFileName(template.fileName);
+    setFields(template.fields);
+    setPdfBytes(null);
     setHasDocument(true);
     setCurrentPage(1);
     setPageCount(1);
@@ -249,7 +249,7 @@ export default function App() {
     }
 
     const isFlatten = type === 'flattened';
-    const filledPdfBytes = await generateFilledPdf(pdfBytes, fields, isFlatten);
+    const filledPdfBytes = await generateFilledPdf(pdfBytes, fields, isFlatten, fileName);
     const suffix = isFlatten ? '_preenchido.pdf' : '_editavel.pdf';
     downloadFile(filledPdfBytes, `${fileName.replace('.pdf', '')}${suffix}`, 'application/pdf');
   };
@@ -274,7 +274,7 @@ export default function App() {
         currentTab={currentTab}
         setCurrentTab={setCurrentTab}
         onUploadClick={() => setHasDocument(false)}
-        onLoadSampleClick={handleLoadSample}
+        onSelectTemplate={handleSelectTemplate}
         onOpenAutoFill={() => setIsAutoFillOpen(true)}
         onDownloadClick={handleDownload}
         hasDocument={hasDocument}
@@ -290,7 +290,7 @@ export default function App() {
         {!hasDocument ? (
           <PdfUploader
             onFileSelect={handleFileUpload}
-            onLoadSample={handleLoadSample}
+            onSelectTemplate={handleSelectTemplate}
           />
         ) : currentTab === 'editor' ? (
           <>
@@ -306,6 +306,7 @@ export default function App() {
               setPreviewMode={setPreviewMode}
               onDetectWithAi={handleDetectWithAi}
               isAiDetecting={isAiDetecting}
+              fileName={fileName}
             />
 
             <FieldEditorDrawer

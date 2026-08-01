@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   FileText,
   Sparkles,
@@ -9,14 +9,16 @@ import {
   ShieldCheck,
   Smartphone,
   Eye,
-  PlusCircle,
+  ChevronDown,
+  Car,
 } from 'lucide-react';
+import { SAMPLE_TEMPLATES, SampleTemplate } from '../data/sampleDocument';
 
 interface HeaderProps {
   currentTab: 'editor' | 'fill' | 'history' | 'supabase';
   setCurrentTab: (tab: 'editor' | 'fill' | 'history' | 'supabase') => void;
   onUploadClick: () => void;
-  onLoadSampleClick: () => void;
+  onSelectTemplate: (template: SampleTemplate) => void;
   onOpenAutoFill: () => void;
   onDownloadClick: (type: 'flattened' | 'acroform' | 'json') => void;
   hasDocument: boolean;
@@ -31,7 +33,7 @@ export const Header: React.FC<HeaderProps> = ({
   currentTab,
   setCurrentTab,
   onUploadClick,
-  onLoadSampleClick,
+  onSelectTemplate,
   onOpenAutoFill,
   onDownloadClick,
   hasDocument,
@@ -41,7 +43,8 @@ export const Header: React.FC<HeaderProps> = ({
   onInstallPwa,
   isOffline,
 }) => {
-  const [downloadDropdown, setDownloadDropdown] = React.useState(false);
+  const [downloadDropdown, setDownloadDropdown] = useState(false);
+  const [templateDropdown, setTemplateDropdown] = useState(false);
 
   return (
     <header className="sticky top-0 z-40 bg-slate-900/95 backdrop-blur border-b border-slate-800 text-slate-100">
@@ -58,11 +61,11 @@ export const Header: React.FC<HeaderProps> = ({
                   Preenchendo AI
                 </span>
                 <span className="px-2 py-0.5 text-[10px] font-semibold bg-blue-500/20 text-blue-400 border border-blue-500/30 rounded-full">
-                  Layout 100%
+                  Layout 100% Preservado
                 </span>
               </div>
               <p className="text-xs text-slate-400 hidden sm:block">
-                Formulários inteligentes preservando o layout original
+                Formulários inteligentes mantendo o arquivo original intacto
               </p>
             </div>
           </div>
@@ -92,7 +95,7 @@ export const Header: React.FC<HeaderProps> = ({
               }`}
             >
               <FileText className="w-3.5 h-3.5" />
-              Preenchimento Direct ({filledCount}/{fieldCount})
+              Preenchimento Direto ({filledCount}/{fieldCount})
             </button>
 
             <button
@@ -155,16 +158,46 @@ export const Header: React.FC<HeaderProps> = ({
               </button>
             )}
 
-            {/* Sample PDF quick load button */}
-            <button
-              id="load-sample-btn"
-              onClick={onLoadSampleClick}
-              className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-lg text-xs font-medium transition-colors"
-              title="Carregar PDF de Exemplo: Termo de Responsabilidade de Veículo"
-            >
-              <ShieldCheck className="w-3.5 h-3.5 text-blue-400" />
-              Exemplo
-            </button>
+            {/* Sample PDF quick load dropdown */}
+            <div className="relative">
+              <button
+                id="load-sample-dropdown-btn"
+                onClick={() => setTemplateDropdown(!templateDropdown)}
+                className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-lg text-xs font-medium transition-colors"
+                title="Carregar Modelos de Exemplo"
+              >
+                <ShieldCheck className="w-3.5 h-3.5 text-blue-400" />
+                <span>Modelos (2)</span>
+                <ChevronDown className="w-3 h-3 text-slate-400" />
+              </button>
+
+              {templateDropdown && (
+                <div className="absolute right-0 mt-2 w-72 bg-slate-900 border border-slate-800 rounded-xl shadow-xl z-50 py-1.5 text-xs text-slate-200">
+                  <div className="px-3 py-1.5 text-[10px] font-bold text-slate-400 uppercase border-b border-slate-800">
+                    Modelos de Exemplo
+                  </div>
+
+                  {SAMPLE_TEMPLATES.map((tmpl) => (
+                    <button
+                      key={tmpl.id}
+                      onClick={() => {
+                        onSelectTemplate(tmpl);
+                        setTemplateDropdown(false);
+                      }}
+                      className="w-full text-left px-3.5 py-2.5 hover:bg-slate-800 flex items-start gap-2.5 border-b border-slate-800/50 last:border-0"
+                    >
+                      <div className="w-6 h-6 bg-blue-500/10 text-blue-400 rounded-lg flex items-center justify-center shrink-0 mt-0.5">
+                        {tmpl.id === 'template_2' ? <Car className="w-3.5 h-3.5" /> : <ShieldCheck className="w-3.5 h-3.5" />}
+                      </div>
+                      <div>
+                        <div className="font-semibold text-slate-200">{tmpl.title}</div>
+                        <div className="text-[11px] text-slate-400">{tmpl.gapCount} lacunas detectadas</div>
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
 
             {/* Upload Button */}
             <button
@@ -198,8 +231,8 @@ export const Header: React.FC<HeaderProps> = ({
                       }}
                       className="w-full text-left px-3.5 py-2 hover:bg-slate-800 flex flex-col gap-0.5"
                     >
-                      <span className="font-semibold text-slate-100">PDF Preenchido</span>
-                      <span className="text-[10px] text-slate-400">Texto impresso no layout original</span>
+                      <span className="font-semibold text-slate-100">PDF Final Preenchido</span>
+                      <span className="text-[11px] text-slate-400">Texto impresso no documento</span>
                     </button>
 
                     <button
@@ -208,56 +241,28 @@ export const Header: React.FC<HeaderProps> = ({
                         onDownloadClick('acroform');
                         setDownloadDropdown(false);
                       }}
-                      className="w-full text-left px-3.5 py-2 hover:bg-slate-800 flex flex-col gap-0.5 border-t border-slate-800"
+                      className="w-full text-left px-3.5 py-2 hover:bg-slate-800 flex flex-col gap-0.5"
                     >
                       <span className="font-semibold text-slate-100">PDF Editável (AcroForm)</span>
-                      <span className="text-[10px] text-slate-400">Com campos de formulário nativos</span>
+                      <span className="text-[11px] text-slate-400">Com campos de formulário</span>
                     </button>
 
                     <button
-                      id="download-json-btn"
+                      id="download-json-data-btn"
                       onClick={() => {
                         onDownloadClick('json');
                         setDownloadDropdown(false);
                       }}
                       className="w-full text-left px-3.5 py-2 hover:bg-slate-800 flex flex-col gap-0.5 border-t border-slate-800"
                     >
-                      <span className="font-semibold text-slate-100">Dados JSON</span>
-                      <span className="text-[10px] text-slate-400">Exportar dados e coordenadas</span>
+                      <span className="font-semibold text-slate-100">Exportar Dados (JSON)</span>
+                      <span className="text-[11px] text-slate-400">Valores em formato estruturado</span>
                     </button>
                   </div>
                 )}
               </div>
             )}
           </div>
-        </div>
-
-        {/* Mobile Navigation bar */}
-        <div className="flex md:hidden items-center justify-around py-2 border-t border-slate-800 text-xs">
-          <button
-            onClick={() => setCurrentTab('editor')}
-            className={`px-2 py-1 rounded-md ${currentTab === 'editor' ? 'text-blue-400 font-bold' : 'text-slate-400'}`}
-          >
-            Editor
-          </button>
-          <button
-            onClick={() => setCurrentTab('fill')}
-            className={`px-2 py-1 rounded-md ${currentTab === 'fill' ? 'text-blue-400 font-bold' : 'text-slate-400'}`}
-          >
-            Preencher
-          </button>
-          <button
-            onClick={() => setCurrentTab('history')}
-            className={`px-2 py-1 rounded-md ${currentTab === 'history' ? 'text-blue-400 font-bold' : 'text-slate-400'}`}
-          >
-            Histórico
-          </button>
-          <button
-            onClick={() => setCurrentTab('supabase')}
-            className={`px-2 py-1 rounded-md ${currentTab === 'supabase' ? 'text-blue-400 font-bold' : 'text-slate-400'}`}
-          >
-            Nuvem
-          </button>
         </div>
       </div>
     </header>
